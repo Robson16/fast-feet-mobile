@@ -1,7 +1,38 @@
 {
   "name": "fast-feet-mobile",
-  "version": "1.0.0",
+  "version": "0.1.0",
+  "description": "Mobile application for managing deliveries for FastFeet.",
+  "author": {
+    "name": "Robson H. Rodrigues",
+    "url": "https://github.com/Robson16"
+  },
+  "repository": "https://github.com/Robson16/fast-feet-mobile",
+  "license": "MIT",
+  "keywords": [
+    "React Native",
+    "Expo",
+    "TypeScript",
+    "RocketSeat",
+    "Ignite",
+    "Ignite 2023"
+  ],
+  "engines": {
+    "node": ">=20.10.0"
+  },
   "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" --fix",
+    "check-up": "npm run format && npm run lint",
+    "release": "commit-and-tag-version",
+    "upgrade:check": "npx expo install --check",
+    "upgrade:fix": "npx expo install --fix"
+  },
   "dependencies": {
     "@expo/ui": "~58.1.0",
     "expo": "~58.1.1",
@@ -29,15 +60,14 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "commit-and-tag-version": "^13.5.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3"
-  },
-  "scripts": {
-    "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "lint": "expo lint"
   },
   "private": true
 }
