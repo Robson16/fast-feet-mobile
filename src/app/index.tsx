@@ -1,17 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { AnimatedSplash } from "@/components/animated-splash";
 
-export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Olá Fast Feet!</Text>
-    </View>
-  );
+export default function IndexScreen() {
+  return <AnimatedSplash isReady={false} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
