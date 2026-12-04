@@ -25,3 +25,16 @@ export const colors = {
     danger: "#E62E2E",
   },
 } as const;
+
+export const fonts = {
+  heading: {
+    bold: "RobotoCondensed_700Bold",
+    boldItalic: "RobotoCondensed_700Bold_Italic",
+  },
+  body: {
+    regular: "Inter_400Regular",
+    medium: "Inter_500Medium",
+    semiBold: "Inter_600SemiBold",
+    bold: "Inter_700Bold",
+  },
+} as const;
