@@ -1,3 +1,10 @@
+/**
+ * Animated application splash screen.
+ *
+ * Runs the entrance, pulse, and exit animations until the app becomes ready
+ * and an optional completion callback is invoked.
+ */
+
 import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, {
@@ -15,11 +22,17 @@ import LogoSymbol from "@/assets/images/logo-symbol.svg";
 
 import { styles } from "./styles";
 
+/**
+ * Properties accepted by the animated splash screen.
+ */
 interface AnimatedSplashProps {
   isReady?: boolean;
   onFinish?: () => void;
 }
 
+/**
+ * Animates the application logo and invokes onFinish after the exit sequence.
+ */
 export function AnimatedSplash({
   isReady = true,
   onFinish,

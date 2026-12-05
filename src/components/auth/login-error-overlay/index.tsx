@@ -6,6 +6,9 @@ import { colors } from "@/constants/theme";
 
 import { styles } from "./styles";
 
+/**
+ * Properties accepted by the login error overlay.
+ */
 interface LoginErrorOverlayProps {
   visible: boolean;
   message?: string;
@@ -13,6 +16,9 @@ interface LoginErrorOverlayProps {
   onDismiss: () => void;
 }
 
+/**
+ * Displays an automatically dismissing login error modal.
+ */
 export function LoginErrorOverlay({
   visible,
   message = "Senha ou CPF\nincorretos.",

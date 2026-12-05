@@ -5,11 +5,17 @@ import { Pressable } from "react-native";
 import { FormInput, FormInputProps } from "@/components/form/form-input";
 import { colors } from "@/constants/theme";
 
+/**
+ * Properties accepted by the password input.
+ */
 export type PasswordInputProps = Omit<
   FormInputProps,
   "icon" | "secureTextEntry" | "rightElement"
 >;
 
+/**
+ * Renders a password input with focus feedback and visibility controls.
+ */
 export function PasswordInput({
   placeholder = "Senha",
   value = "",

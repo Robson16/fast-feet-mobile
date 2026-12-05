@@ -1,3 +1,10 @@
+/**
+ * Forgot-password screen.
+ *
+ * Informs the user how to recover account access through the distribution
+ * center and provides a route back to login.
+ */
+
 import { useRouter } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
@@ -8,6 +15,9 @@ import { colors } from "@/constants/theme";
 
 import { styles } from "./styles";
 
+/**
+ * Renders account recovery instructions and the return-to-login action.
+ */
 export function ForgotPasswordScreen() {
   const router = useRouter();
 

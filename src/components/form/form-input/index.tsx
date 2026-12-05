@@ -6,12 +6,18 @@ import { colors } from "@/constants/theme";
 
 import { styles } from "./styles";
 
+/**
+ * Properties accepted by the shared form input.
+ */
 export interface FormInputProps extends TextInputProps {
   icon: LucideIcon;
   rightElement?: ReactNode;
   hasError?: boolean;
 }
 
+/**
+ * Renders a text input with an icon, divider, focus state, and error state.
+ */
 export function FormInput({
   icon: Icon,
   rightElement,

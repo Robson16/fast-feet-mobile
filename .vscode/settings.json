@@ -1,7 +1,8 @@
 {
-  "editor.codeActionsOnSave": {
-    "source.fixAll": "explicit",
-    "source.organizeImports": "explicit",
-    "source.sortMembers": "explicit"
-  }
+  "cSpell.words": [
+    "fastfeet",
+    "fastfeetmobile",
+    "Pressable",
+    "wordmark"
+  ]
 }

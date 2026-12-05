@@ -9,11 +9,17 @@ import { colors } from "@/constants/theme";
 
 import { styles } from "./styles";
 
+/**
+ * Properties accepted by the application button.
+ */
 export interface ButtonProps extends Omit<PressableProps, "children"> {
   title: string;
   isLoading?: boolean;
 }
 
+/**
+ * Renders an accessible button with loading and disabled states.
+ */
 export function Button({
   title,
   isLoading = false,
