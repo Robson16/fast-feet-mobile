@@ -1,3 +1,10 @@
+/**
+ * Root application layout.
+ *
+ * Loads application fonts, controls SplashScreen visibility, and renders the
+ * top-level Expo Router stack.
+ */
+
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -15,9 +22,13 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 import { colors } from "@/constants/theme";
+import { AuthProvider } from "@/contexts/auth-context";
 
 SplashScreen.preventAutoHideAsync();
 
+/**
+ * Initializes global resources before rendering the navigation stack.
+ */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     RobotoCondensed_700Bold,
@@ -39,16 +50,14 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <AuthProvider>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: {
-            backgroundColor: colors.brand.primary,
-          },
+          contentStyle: { backgroundColor: colors.brand.primary },
         }}
       />
-    </>
+    </AuthProvider>
   );
 }

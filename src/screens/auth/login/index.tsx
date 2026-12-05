@@ -1,4 +1,12 @@
+/**
+ * Login screen.
+ *
+ * Provides the deliverer authentication form, remembers the CPF selected by
+ * the user, handles keyboard layout changes, and reports login failures.
+ */
+
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
 import { useRouter } from "expo-router";
 import { Check } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -20,10 +28,15 @@ import { CpfInput } from "@/components/form/cpf-input";
 import { PasswordInput } from "@/components/form/password-input";
 import { Button } from "@/components/ui/button";
 import { colors } from "@/constants/theme";
-import { unmaskCpf } from "@/utils/mask-cpf";
+import { useAuth } from "@/contexts/auth-context";
+import { getRememberedCpf } from "@/services/storage/token-storage";
+import { maskCpf, unmaskCpf } from "@/utils/mask-cpf";
 
 import { styles } from "./styles";
 
+/**
+ * Validation schema for the login form.
+ */
 const loginSchema = z.object({
   cpf: z
     .string()
@@ -31,17 +44,25 @@ const loginSchema = z.object({
   password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
 });
 
+/**
+ * Values collected and validated by the login form.
+ */
 type LoginFormData = z.infer<typeof loginSchema>;
 
+/**
+ * Renders the authentication screen and submits credentials through AuthContext.
+ */
 export function LoginScreen() {
   const router = useRouter();
+  const { signIn } = useAuth();
   const [rememberMe, setRememberMe] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-  const [showErrorOverlay, setShowErrorOverlay] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -52,6 +73,25 @@ export function LoginScreen() {
   });
 
   useEffect(() => {
+    /**
+     * Restores a previously remembered CPF and enables remember-me.
+     */
+    async function loadRememberedCpf() {
+      const savedCpf = await getRememberedCpf();
+
+      if (savedCpf) {
+        setValue("cpf", maskCpf(savedCpf));
+        setRememberMe(true);
+      }
+    }
+
+    loadRememberedCpf();
+  }, [setValue]);
+
+  useEffect(() => {
+    /**
+     * Tracks whether the on-screen keyboard is open to adapt the layout.
+     */
     const showSub = Keyboard.addListener("keyboardDidShow", () => {
       setIsKeyboardOpen(true);
     });
@@ -65,10 +105,29 @@ export function LoginScreen() {
     };
   }, []);
 
-  async function handleSignIn(_data: LoginFormData) {
+  /**
+   * Dismisses the keyboard and submits the sign-in credentials.
+   *
+   * Displays a connection error for network failures and invalid credentials
+   * feedback for API authentication failures.
+   */
+  async function handleSignIn(data: LoginFormData) {
     Keyboard.dismiss();
-    // Temporário para validar o feedback visual antes de conectar na API
-    setShowErrorOverlay(true);
+
+    try {
+      await signIn({
+        cpf: data.cpf,
+        password: data.password,
+        rememberMe,
+      });
+    } catch (error) {
+      if (isAxiosError(error) && !error.response) {
+        setErrorMessage("Não foi possível\nconectar ao servidor.");
+        return;
+      }
+
+      setErrorMessage("Senha ou CPF\nincorretos.");
+    }
   }
 
   return (
@@ -124,7 +183,7 @@ export function LoginScreen() {
                 onBlur={onBlur}
                 hasError={Boolean(errors.password)}
                 returnKeyType="go"
-                onSubmitEditing={() => handleSubmit(handleSignIn)}
+                onSubmitEditing={() => handleSubmit(handleSignIn)()}
               />
             )}
           />
@@ -161,14 +220,15 @@ export function LoginScreen() {
           <Button
             title="Entrar"
             isLoading={isSubmitting}
-            onPress={() => handleSubmit(handleSignIn)}
+            onPress={() => handleSubmit(handleSignIn)()}
           />
         </View>
       </KeyboardAvoidingView>
 
       <LoginErrorOverlay
-        visible={showErrorOverlay}
-        onDismiss={() => setShowErrorOverlay(false)}
+        visible={Boolean(errorMessage)}
+        message={errorMessage ?? undefined}
+        onDismiss={() => setErrorMessage(null)}
       />
     </SafeAreaView>
   );
