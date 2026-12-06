@@ -1,9 +1,9 @@
 /**
  * Packet API operations.
  *
- * Provides functions for listing, filtering, and retrieving packet data for
- * deliverers. Detailed packet requests are combined or gracefully degraded
- * when a single packet cannot be loaded.
+ * Provides functions for listing, filtering, retrieving, and withdrawing
+ * packets for deliverers. Detailed packet requests are combined or gracefully
+ * degraded when a single packet cannot be loaded.
  */
 
 import { api } from "@/services/api";

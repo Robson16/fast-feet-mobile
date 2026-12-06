@@ -12,20 +12,24 @@ Este documento registra o estado atual do repositorio `fast-feet-mobile` e o tra
 | Epic | Estado atual |
 | --- | --- |
 | Epic 1: Infraestrutura, rede e autenticacao | Parcial |
-| Epic 2: Perfil e seguranca da conta | Pendente |
-| Epic 3: Jornada do entregador | Pendente |
+| Epic 2: Perfil e seguranca da conta | Parcial |
+| Epic 3: Jornada do entregador | Parcial |
 | Epic 4: Jornada do destinatario e notificacoes | Pendente |
-| Epic 5: Qualidade, testes e UX resiliente | Pendente |
-| Epic 6: Documentacao e build | Pendente |
+| Epic 5: Qualidade, testes e UX resiliente | Parcial |
+| Epic 6: Documentacao e build | Parcial |
 
 ### Linha de base verificada
 
 - Projeto inicializado com Expo SDK 58, React Native 0.88.1, React 19.3, Expo Router (`src/app/`) e TypeScript 6.
-- Template de exemplo limpo; estrutura minima ativa em `src/app/_layout.tsx` e `src/app/index.tsx`.
+- Rotas atuais em `src/app/` incluem login, recuperacao de senha, inicio autenticado e detalhes de pacote; o layout configura `AuthProvider` e `QueryClientProvider`.
+- Implementados login com CPF, persistencia de sessao, painel do entregador com filtros/listas, detalhes de pacote e retirada.
+- Integracao de pacotes usa TanStack Query; a listagem atual solicita apenas a primeira pagina e a interface filtra por bairro.
 - Padronizacao de codigo configurada com Prettier (`.prettierrc`), ESLint (`eslint.config.js`), `eslint-plugin-simple-import-sort` e scripts `format`, `lint`, `check-up`, `typecheck` e `release` no `package.json`.
-- Ambiente Android configurado com OpenJDK 21, KVM e emulador Android.
-- `npm run check-up`: passou.
-- `npm run typecheck`: passou.
+- Nao foram encontrados testes automatizados no repositorio.
+- `README.md` ainda descreve telas e pastas do template que ja nao correspondem ao codigo atual.
+- `.env.example` existe, mas documenta apenas `localhost`; nao explica configuracao para emulador ou dispositivo fisico.
+- `npm run check-up`: passou nesta revisao.
+- `npm run typecheck`: passou nesta revisao.
 
 ## Epic 1: Infraestrutura, rede e autenticacao
 
@@ -46,29 +50,29 @@ Critério de aceite: `npm run check-up` e `npm run typecheck` passam sem erros e
 
 ### Story 1.2: Configurar ambiente, tipos da API e cliente HTTP com armazenamento seguro (P0)
 
-**Estado: Pendente.**
+**Estado: Parcial.**
 
 Arquivos previstos: `.env.example`, `src/config/env.ts`, `src/services/api.ts`, `src/services/storage/token-storage.ts`, `src/types/api.ts`.
 
-- [ ] Definir `EXPO_PUBLIC_API_URL` em `.env.example` (com instrucoes para `http://10.0.2.2:3333` no emulador ou `http://localhost:3333` via `adb reverse`).
-- [ ] Sincronizar os tipos TypeScript de request/response (`UserResponseDto`, `PacketResponseDto`, `PacketDetailsDto`, `NotificationResponseDto`, `DeliveryPhotoResponseDto`) a partir do `/api-json` da `fast-feet-api`.
-- [ ] Persistir o `access_token` exclusivamente via `expo-secure-store`, sem armazenar tokens em `AsyncStorage` ou texto puro.
-- [ ] Configurar cliente HTTP com interceptor de `Authorization: Bearer <token>` e suporte ao header `Idempotency-Key` (via `expo-crypto` UUID) nas rotas de transicao de pacote.
-- [ ] Interceptar respostas `401` para limpar o token salvo e redirecionar o usuario para a tela de login (cobrindo expiracao de 900s ou exclusao de conta).
+- [ ] Documentar em `.env.example` como configurar `EXPO_PUBLIC_API_URL` para web, emulador Android (`10.0.2.2`) e dispositivo fisico.
+- [ ] Confirmar os DTOs existentes em `src/types/api.ts` contra o `/api-json` atual da API; os tipos estao definidos, mas a sincronizacao nao esta registrada/verificada.
+- [ ] Validar a estrategia de armazenamento do `access_token`: usa `expo-secure-store` no nativo e `sessionStorage` na web; portanto, ainda nao atende literalmente ao requisito de armazenamento exclusivo via SecureStore.
+- [x] Configurar interceptor de `Authorization: Bearer <token>` e `Idempotency-Key` via UUID para transicoes de pacote.
+- [x] Interceptar respostas `401` para remover o token e acionar a navegacao para login.
 
 Critério de aceite: requisicoes autenticadas enviam o bearer token automaticamente, respostas `401` encerram a sessao localmente e os tipos refletem o contrato OpenAPI v1.2.1.
 
 ### Story 1.3: Implementar login, cadastro de entregador e roteamento por papel (P0)
 
-**Estado: Pendente.**
+**Estado: Parcial.**
 
 Arquivos previstos: `src/contexts/auth-context.tsx`, `src/app/(auth)/login.tsx`, `src/app/(auth)/register.tsx`, `src/app/_layout.tsx`.
 
-- [ ] Implementar tela de login consumindo `POST /auth` com CPF (mascara visual na UI, envio apenas de digitos) e senha; tratar `400` e `401` com feedback claro.
+- [x] Implementar tela de login consumindo `POST /auth`, com CPF mascarado na UI e enviado sem mascara, senha e feedback de falha de rede/autenticacao.
 - [ ] Implementar tela de cadastro publico consumindo `POST /accounts` (nome, CPF, e-mail e senha com minimo de 6 caracteres), informando que o cadastro publico cria conta de entregador (`DELIVERER`) e tratando conflito `409`.
-- [ ] Apos autenticar ou reabrir o app com token salvo, consultar `GET /profile` para obter os dados atualizados e o `role` vigente no banco.
+- [x] Apos autenticar ou reabrir o app com token salvo, consultar `GET /profile` para obter os dados atualizados e o `role` vigente no banco.
 - [ ] Proteger grupos de rotas no Expo Router: redirecionar nao autenticados para `(auth)/login`, `DELIVERER` para `(deliverer)` e `RECIPIENT` para `(recipient)`.
-- [ ] Exibir tela informativa caso um usuario `ADMIN` autentique no mobile, orientando o uso do painel administrativo web e permitindo logout.
+- [ ] Implementar tratamento especifico para `ADMIN`; atualmente a tela inicial mostra uma mensagem generica para qualquer papel diferente de `DELIVERER`.
 
 Critério de aceite: usuario autenticado permanece logado ao reabrir o app enquanto o token for valido, e cada papel acessa apenas seu grupo de telas.
 
@@ -78,13 +82,13 @@ Objetivo: permitir que o usuario autenticado consulte e atualize seus dados cada
 
 ### Story 2.1: Visualizar, editar e excluir o proprio perfil (P1)
 
-**Estado: Pendente.**
+**Estado: Parcial.**
 
 Arquivos previstos: `src/app/(deliverer)/profile.tsx`, `src/app/(recipient)/profile.tsx`, `src/components/profile/profile-screen.tsx`.
 
-- [ ] Exibir nome, CPF, e-mail, papel e data de cadastro obtidos de `GET /profile`.
+- [ ] Exibir e editar os dados do perfil; nao ha tela de perfil implementada.
 - [ ] Permitir edicao de nome e e-mail via `PUT /profile`, atualizando o estado global do usuario apos `204` e tratando erros de validacao (`400`).
-- [ ] Implementar botao de sair (logout) limpando o token no `expo-secure-store` e resetando o estado de autenticacao.
+- [x] Implementar logout, removendo o token salvo, limpando o estado autenticado e retornando ao login.
 - [ ] Implementar exclusao da propria conta via `DELETE /profile` protegida por dialogo de confirmacao explicito, encerrando a sessao apos `204`.
 
 Critério de aceite: alteracoes de perfil refletem imediatamente na interface e o logout ou exclusao de conta remove o token seguro e retorna ao login.
@@ -106,14 +110,15 @@ Objetivo: permitir que o entregador encontre pacotes disponiveis ou proximos, re
 
 ### Story 3.1: Listar pacotes aguardando retirada e pacotes atribuidos ao entregador (P0)
 
-**Estado: Pendente.**
+**Estado: Parcial.**
 
-Arquivos previstos: `src/app/(deliverer)/index.tsx`, `src/components/packets/packet-card.tsx`, `src/services/packets.ts`.
+Arquivos atuais relacionados: `src/app/(app)/index.tsx`, `src/screens/deliveries/home/index.tsx`, `src/components/deliveries/packet-card/index.tsx`, `src/services/packets.ts`.
 
-- [ ] Exibir abas ou seletor entre **Disponiveis** (`GET /packets/awaiting`) e **Minhas Entregas** (`GET /deliverer/packets`).
-- [ ] Implementar paginacao incremental (`page`, 20 itens por pagina) e pull-to-refresh nas duas listagens.
-- [ ] Permitir filtros por `state`, `city` e `neighborhood` na listagem de pacotes aguardando retirada, respeitando a validacao da API (evitando envio de strings vazias).
-- [ ] Exibir badge de status (`AWAITING_WITHDRAWAL`, `WITHDRAWN`, `DELIVERED`, `RETURNED`), identificador resumido e data de criacao/atualizacao em cada card.
+- [x] Carregar pacotes disponiveis (`GET /packets/awaiting`) e pacotes do entregador (`GET /deliverer/packets`) com seletores para pendentes, disponiveis e em rota.
+- [ ] Implementar paginacao incremental (`page`, 20 itens por pagina).
+- [x] Implementar pull-to-refresh nas duas consultas de pacotes.
+- [ ] Oferecer filtros de interface por `state`, `city` e `neighborhood`; atualmente a busca na tela filtra por bairro e envia esse filtro para a API.
+- [x] Exibir a progressao de status, identificador visual sequencial e data de criacao/atualizacao nos cards.
 
 Critério de aceite: entregador navega entre pacotes disponiveis e seus proprios pacotes com paginacao fluida, pull-to-refresh e filtros por endereco funcionais.
 
@@ -131,14 +136,14 @@ Critério de aceite: com permissao concedida, o app lista pacotes `WITHDRAWN` do
 
 ### Story 3.3: Visualizar detalhes do pacote e confirmar retirada (P0)
 
-**Estado: Pendente.**
+**Estado: Parcial.**
 
-Arquivos previstos: `src/app/(deliverer)/packets/[id].tsx`, `src/utils/open-maps.ts`.
+Arquivos atuais relacionados: `src/app/(app)/packets/[id].tsx`, `src/screens/deliveries/details/index.tsx`, `src/services/packets.ts`.
 
-- [ ] Consultar `GET /packets/:id` e exibir os campos de `PacketDetailsDto`: nome do destinatario (`recipient`), endereco completo (rua, numero, complemento, bairro, cidade, estado, CEP) e status atual.
+- [x] Consultar `GET /packets/:id` e exibir destinatario, endereco, status e datas do pacote.
 - [ ] Adicionar botao para abrir as coordenadas (`latitude`, `longitude`) ou endereco no aplicativo de mapas instalado no celular (Google Maps / Waze).
-- [ ] Quando o status for `AWAITING_WITHDRAWAL`, exibir botao **Retirar Pacote** que chama `POST /packets/:id/withdrawal` com `Idempotency-Key`.
-- [ ] Tratar `409` (pacote ja retirado por outro entregador) atualizando os detalhes da tela e exibindo aviso adequado.
+- [x] Quando o status for `AWAITING_WITHDRAWAL`, exibir botao de retirada que chama `POST /packets/:id/withdrawal`; o interceptor adiciona `Idempotency-Key`.
+- [ ] Tratar `409` recarregando os detalhes e apresentando uma mensagem especifica; a tela atualmente exibe um alerta generico de falha na retirada.
 
 Critério de aceite: entregador visualiza o endereco completo, abre a rota no mapa externo e consegue retirar um pacote disponivel com atualizacao imediata do status.
 
@@ -189,19 +194,21 @@ Objetivo: garantir consistencia visual, tratamento uniforme de erros HTTP e cobe
 
 ### Story 5.1: Padronizar componentes de interface e tratamento de erros da API (P1)
 
-**Estado: Pendente.**
+**Estado: Parcial.**
 
-Arquivos previstos: `src/components/ui/`, `src/utils/api-error.ts`, `src/constants/theme.ts`.
+Arquivos atuais relacionados: `src/components/ui/`, `src/components/form/`, `src/constants/theme.ts`.
 
-- [ ] Criar componentes base reutilizaveis (`Button`, `Input`, `CpfInput`, `StatusBadge`, `EmptyState`, `LoadingState`) com suporte a tema claro/escuro e safe areas.
+- [ ] Completar componentes reutilizaveis: `Button`, `FormInput`, `CpfInput` e `PasswordInput` existem; faltam componentes dedicados de status, vazio e carregamento, alem de suporte demonstrado a tema claro/escuro.
 - [ ] Centralizar o mapeamento de erros da API (`400`, `401`, `403`, `404`, `409`, `413` e falha de rede/timeout) em mensagens amigaveis em portugues.
-- [ ] Garantir bloqueio de duplo clique em botoes de acao (login, retirada, upload de entrega) enquanto a requisicao estiver em andamento.
+- [ ] Bloquear duplo clique durante login, retirada e upload; login e retirada ja usam estado de carregamento, mas o fluxo de upload ainda nao existe.
 
 Critério de aceite: nenhuma tela exibe erros crus de stack/Axios ao usuario e todas as listas possuem estados dedicados de carregamento, vazio e erro com tentativa novamente.
 
 ### Story 5.2: Implementar testes automatizados de fluxos e integracao HTTP (P1)
 
 **Estado: Pendente.**
+
+Nenhum teste automatizado ou configuracao de runner foi encontrado no projeto.
 
 Arquivos previstos: `jest.config.js`, `src/**/*.spec.ts`, `src/**/*.spec.tsx`.
 
@@ -218,12 +225,12 @@ Objetivo: manter o `README.md` fiel ao projeto e validar a geracao de build inst
 
 ### Story 6.1: Alinhar README, variaveis de ambiente e build Android (P2)
 
-**Estado: Pendente.**
+**Estado: Parcial.**
 
 Arquivos previstos: `README.md`, `.env.example`, `app.json`, `eas.json`.
 
-- [ ] Atualizar `README.md` removendo referencias ao template (`explore.tsx`, `app-tabs.tsx`) e documentando a estrutura real de pastas, fluxos por papel e `BACKLOG.md`.
-- [ ] Documentar configuracao de `.env` com `EXPO_PUBLIC_API_URL`, uso de `adb reverse tcp:3333 tcp:3333` no emulador/Galaxy A54 fisico e execucao junto a `fast-feet-api`.
-- [ ] Configurar `app.json` (nome, slug, icone, permissoes de camera e localizacao) e validar geracao de build/preview Android.
+- [ ] Atualizar `README.md`: ainda ha referencias ao template (`explore.tsx`, `app-tabs.tsx`) e a estrutura descrita nao corresponde a `src/` atual.
+- [ ] Documentar configuracao de `.env` com `EXPO_PUBLIC_API_URL`, `adb reverse` e execucao junto a `fast-feet-api`; `.env.example` existe, mas so contem `localhost`.
+- [ ] Finalizar `app.json` com identidade e permissoes necessarias, configurar EAS e validar build/preview Android; ha configuracao Expo basica, mas nao foi encontrada configuracao EAS nem evidencia de build.
 
 Critério de aceite: qualquer desenvolvedor consegue clonar o repositorio, configurar `.env`, conectar na `fast-feet-api` local e rodar o app e os testes seguindo apenas o `README.md`.

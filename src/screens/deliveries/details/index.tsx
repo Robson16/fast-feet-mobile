@@ -22,6 +22,14 @@ import { formatShortDate } from "@/utils/format-date";
 import { styles } from "./styles";
 
 /**
+ * Packet details screen.
+ *
+ * Loads packet information, displays its address, current status, and
+ * lifecycle dates, and lets the deliverer withdraw it while it is awaiting
+ * withdrawal.
+ */
+
+/**
  * Properties required to load and display a packet's details.
  */
 interface PacketDetailsScreenProps {

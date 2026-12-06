@@ -2,7 +2,7 @@
  * Packet delivery card.
  *
  * Renders packet metadata, the delivery progression timeline, and an action
- * for opening the packet details.
+ * that delegates packet details handling to the caller.
  */
 
 import { ArrowRight, Package } from "lucide-react-native";
