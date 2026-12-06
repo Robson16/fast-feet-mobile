@@ -4,9 +4,17 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { colors, fonts } from "@/constants/theme";
 import { useAuth } from "@/contexts/auth-context";
+import { DeliveriesHomeScreen } from "@/screens/deliveries/home";
 
+/**
+ * Authenticated entry route that dispatches to the active user's role experience.
+ */
 export default function AuthenticatedHomeScreen() {
   const { user, signOut } = useAuth();
+
+  if (user?.role === "DELIVERER") {
+    return <DeliveriesHomeScreen />;
+  }
 
   return (
     <SafeAreaView
@@ -25,7 +33,7 @@ export default function AuthenticatedHomeScreen() {
             color: colors.text.title,
           }}
         >
-          Olá, {user?.name ?? "Entregador"}
+          Olá, {user?.name ?? "Usuário"}
         </Text>
         <Text
           style={{
@@ -34,7 +42,8 @@ export default function AuthenticatedHomeScreen() {
             color: colors.text.body,
           }}
         >
-          Perfil autenticado: {user?.role}
+          Perfil autenticado: {user?.role}. Entre com um usuário DELIVERER para
+          visualizar o painel de entregas.
         </Text>
       </View>
 

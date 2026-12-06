@@ -15,6 +15,7 @@ import {
   RobotoCondensed_700Bold,
   RobotoCondensed_700Bold_Italic,
 } from "@expo-google-fonts/roboto-condensed";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -49,15 +50,19 @@ export default function RootLayout() {
     return null;
   }
 
+  const queryClient = new QueryClient();
+
   return (
-    <AuthProvider>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.brand.primary },
-        }}
-      />
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.brand.primary },
+          }}
+        />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

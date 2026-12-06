@@ -38,6 +38,7 @@
     "@expo-google-fonts/roboto-condensed": "^0.4.2",
     "@expo/ui": "~58.1.0",
     "@hookform/resolvers": "^7.0.10",
+    "@tanstack/react-query": "^5.108.5",
     "axios": "^1.22.0",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
