@@ -10,6 +10,7 @@ import { api } from "@/services/api";
 import {
   PacketDetailsDto,
   PacketDetailsResponseDto,
+  PacketEnvelopeResponseDto,
   PacketListResponseDto,
   PacketResponseDto,
 } from "@/types/api";
@@ -111,4 +112,22 @@ export async function listDelivererPacketsWithDetails(
   );
 
   return detailedPackets;
+}
+
+/**
+ * Assigns the authenticated deliverer to a packet awaiting withdrawal.
+ *
+ * @param packetId - Unique identifier of the packet to withdraw.
+ * @returns The updated packet in the API response envelope.
+ * @throws {@link Error} When the API request fails or the packet cannot be
+ * withdrawn.
+ */
+export async function withdrawPacket(
+  packetId: string,
+): Promise<PacketEnvelopeResponseDto> {
+  const response = await api.post<PacketEnvelopeResponseDto>(
+    `/packets/${packetId}/withdrawal`,
+  );
+
+  return response.data;
 }

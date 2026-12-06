@@ -7,6 +7,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { LogOut, MapPin, Search, X } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -57,6 +58,7 @@ interface CompletedSection {
 export function DeliveriesHomeScreen() {
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
+  const router = useRouter();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<DeliveryTab>("pending");
@@ -214,14 +216,7 @@ export function DeliveriesHomeScreen() {
    * Opens a summary dialog for the selected packet.
    */
   function handleOpenDetails(packet: DeliveryPacketItem) {
-    Alert.alert(
-      "Detalhes do Pacote",
-      `ID: ${packet.id}\nStatus: ${packet.status}${
-        packet.addressNeighborhood
-          ? `\nBairro: ${packet.addressNeighborhood}`
-          : ""
-      }`,
-    );
+    router.push(`/packets/${packet.id}`);
   }
 
   return (
