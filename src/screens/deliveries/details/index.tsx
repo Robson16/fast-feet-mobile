@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PacketWithdrawnOverlay } from "@/components/deliveries/packet-withdrawn-overlay";
+import { PacketSuccessOverlay } from "@/components/deliveries/packet-success-overlay";
 import { Button } from "@/components/ui/button";
 import { colors } from "@/constants/theme";
 import { getPacketDetails, withdrawPacket } from "@/services/packets";
@@ -203,9 +203,21 @@ export function PacketDetailsScreen({ packetId }: PacketDetailsScreenProps) {
             onPress={() => withdrawMutation.mutate()}
           />
         </View>
+      ) : packet.status === "WITHDRAWN" ? (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
+          <Button
+            title="Confirmar entrega"
+            onPress={() =>
+              router.push({
+                pathname: "/packets/[id]/confirm",
+                params: { id: packet.id },
+              })
+            }
+          />
+        </View>
       ) : null}
 
-      <PacketWithdrawnOverlay
+      <PacketSuccessOverlay
         visible={showWithdrawnOverlay}
         onDismiss={() => setShowWithdrawnOverlay(false)}
       />

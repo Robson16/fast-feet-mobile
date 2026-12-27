@@ -131,3 +131,34 @@ export async function withdrawPacket(
 
   return response.data;
 }
+
+/**
+ * Uploads a delivery proof photo and marks a withdrawn packet as delivered.
+ */
+export async function deliverPacket(
+  packetId: string,
+  photoUri: string,
+): Promise<PacketEnvelopeResponseDto> {
+  const extension = photoUri.split("?")[0].split(".").pop()?.toLowerCase();
+  const normalizedExtension =
+    extension === "png" || extension === "webp" ? extension : "jpg";
+  const mimeType =
+    normalizedExtension === "jpg"
+      ? "image/jpeg"
+      : `image/${normalizedExtension}`;
+
+  const formData = new FormData();
+  formData.append("file", {
+    uri: photoUri,
+    name: `delivery-${packetId}.${normalizedExtension}`,
+    type: mimeType,
+  } as unknown as Blob);
+
+  const response = await api.post<PacketEnvelopeResponseDto>(
+    `/packets/${packetId}/delivered`,
+    formData,
+    { timeout: 30000 },
+  );
+
+  return response.data;
+}

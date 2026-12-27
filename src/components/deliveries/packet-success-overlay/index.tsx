@@ -6,17 +6,21 @@ import { colors } from "@/constants/theme";
 
 import { styles } from "./styles";
 
-interface PacketWithdrawnOverlayProps {
+interface PacketSuccessOverlayProps {
   visible: boolean;
+  title?: string;
+  subtitle?: string;
   durationMs?: number;
   onDismiss: () => void;
 }
 
-export function PacketWithdrawnOverlay({
+export function PacketSuccessOverlay({
   visible,
+  title = "Pacote retirado.",
+  subtitle = "Só falta entregar!",
   durationMs = 2000,
   onDismiss,
-}: PacketWithdrawnOverlayProps) {
+}: PacketSuccessOverlayProps) {
   useEffect(() => {
     if (!visible) {
       return;
@@ -45,8 +49,8 @@ export function PacketWithdrawnOverlay({
           </View>
         </View>
 
-        <Text style={styles.title}>Pacote retirado.</Text>
-        <Text style={styles.subtitle}>Só falta entregar :)</Text>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
       </Pressable>
     </Modal>
   );

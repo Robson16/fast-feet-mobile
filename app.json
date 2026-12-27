@@ -33,7 +33,14 @@
           "imageWidth": 0
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permite que o FastFeet acesse sua câmera para registrar a foto de entrega.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
