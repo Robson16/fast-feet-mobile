@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.2](https://github.com/Robson16/fast-feet-mobile/compare/v0.1.1...v0.1.2) (2026-12-27)
+
+### Features
+
+* **deliveries:** add delivery confirmation flow with proof photo ([06c8c05](https://github.com/Robson16/fast-feet-mobile/commit/06c8c054057d2010aa6afdda466ea9802ab096b2))
+* **deliveries:** identify packets by short ID in PacketCard ([d911421](https://github.com/Robson16/fast-feet-mobile/commit/d9114210ff60499286e00516e7119e417aac6b6c))
+
 ## 0.1.1 (2026-12-06)
 
 ### Features
