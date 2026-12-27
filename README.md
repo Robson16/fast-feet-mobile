@@ -5,56 +5,117 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
-Aplicativo mobile do **FastFeet**, uma empresa ficticia de entregas criada a partir do desafio 5 do programa **Ignite** da Rocketseat.
+A mobile application for managing packet deliveries for **FastFeet**, a fictional delivery company.
 
-## Visao geral
+This project began as the **5th Challenge** developed for Rocketseat's **Ignite** program in 2023. It implements the mobile experience consumed by the [FastFeet API](https://github.com/Robson16/fast-feet-api), which started as the backend challenge for the same fictional delivery system.
 
-Este projeto usa **Expo** e **React Native** com roteamento baseado em arquivos via **Expo Router**. Atualmente ele contem a estrutura inicial de navegacao e componentes de interface do template, pronta para receber as telas de login, entregas e acompanhamento do entregador.
+## Overview
 
-A API REST que fornece os dados da aplicacao esta no repositorio [fast-feet-api](https://github.com/Robson16/fast-feet-api). Ela oferece autenticacao JWT, perfis por funcao e operacoes de entregas.
+**FastFeet Mobile** is an Expo and React Native application built with file-based routing through **Expo Router**. It provides the deliverer experience for authentication, available and assigned packet lists, delivery details, neighborhood filtering, and packet withdrawal.
 
-## Tecnologias
+The client communicates with the REST API for authentication, user profiles, packet operations, delivery status changes, and role-based access. The API is maintained in the [fast-feet-api](https://github.com/Robson16/fast-feet-api) repository.
 
-- Expo SDK 58
-- React Native 0.88.1
-- React 19.3
-- Expo Router
-- TypeScript 6
-- React Native Reanimated
-- React Native Gesture Handler
-- React Native Safe Area Context
+## Current capabilities
 
-## Estrutura do projeto
+| Area | Implemented behavior |
+| --- | --- |
+| Authentication | CPF sign-in, session restoration, secure native token storage, automatic sign-out after unauthorized responses, and logout. |
+| Navigation | Expo Router routes for the splash screen, login, forgotten-password guidance, authenticated home, and packet details. |
+| Deliverer dashboard | Pending and completed packet tabs, pending scopes for all, available, and in-route packets, neighborhood search, pull-to-refresh, and completed-date grouping. |
+| Packet details | Recipient and address information, lifecycle status, creation and update dates, and withdrawal for available packets. |
+| API integration | Axios bearer-token injection, TanStack Query, automatic React Query invalidation after withdrawal, and Idempotency-Key headers for packet transitions. |
+
+Other roles currently receive a basic authenticated placeholder rather than a complete role-specific interface. Delivery proof photo capture and recipient notification screens are not implemented yet. See [BACKLOG.md](./BACKLOG.md) for the tracked project status.
+
+## Technologies
+
+- **Expo SDK 58**
+- **React Native 0.88.1**
+- **React 19.3**
+- **Expo Router**
+- **TypeScript 6**
+- **TanStack React Query**
+- **Axios**
+- **Expo SecureStore**
+- **React Native Reanimated**
+- **React Native Gesture Handler**
+- **React Native Safe Area Context**
+- **Lucide React Native**
+
+## Architecture and project structure
+
+The application uses Expo Router for routes and keeps UI screens and shared components outside the route entry files.
 
 ```text
 .
 ├── assets/
-│   └── images/              # Icones, splash screen e imagens da interface
+│   └── images/                  # Icons, splash screen, and application images
 ├── src/
 │   ├── app/
-│   │   ├── _layout.tsx      # Provedor de tema e navegacao principal
-│   │   ├── index.tsx        # Tela inicial
-│   │   └── explore.tsx      # Tela de exploracao e exemplos
+│   │   ├── (app)/               # Authenticated routes
+│   │   ├── (auth)/              # Authentication routes
+│   │   ├── _layout.tsx          # Root providers and status bar
+│   │   └── index.tsx            # Session-aware splash entry
 │   ├── components/
-│   │   ├── app-tabs.tsx     # Navegacao por abas
-│   │   ├── app-tabs.web.tsx # Navegacao adaptada para web
-│   │   └── ui/             # Componentes de interface reutilizaveis
-│   ├── constants/           # Tema, espacamentos e dimensoes
-│   ├── hooks/               # Hooks de tema e plataforma
-│   └── global.css           # Estilos globais da versao web
-├── app.json                 # Configuracao do aplicativo Expo
+│   │   ├── auth/                # Authentication UI
+│   │   ├── deliveries/          # Packet cards and withdrawal feedback
+│   │   ├── form/                # CPF and password form controls
+│   │   └── ui/                  # Reusable interface components
+│   ├── config/                  # Environment configuration
+│   ├── constants/               # Theme tokens
+│   ├── contexts/                # Authentication state
+│   ├── screens/                 # Screen implementations
+│   ├── services/                # API and secure token storage
+│   ├── types/                   # API contracts and shared types
+│   └── utils/                   # Formatting and masking helpers
+├── app.json                     # Expo application configuration
 ├── package.json
 └── tsconfig.json
 ```
 
-## Pre-requisitos
+## Configuration and environment
 
-- Node.js 20 ou superior
-- npm
-- Android Studio, Android Emulator ou dispositivo fisico com Expo Go
-- Xcode para executar no simulador iOS, em macOS
+Copy the example environment file:
 
-## Instalacao
+```bash
+cp .env.example .env
+```
+
+Set `EXPO_PUBLIC_API_URL` to an address that is reachable from the platform or device running the application:
+
+| Environment | Example value |
+| --- | --- |
+| Web on the development machine | `http://localhost:3333` |
+| Android Emulator | `http://10.0.2.2:3333` |
+| Physical device | `http://<your-machine-local-ip>:3333` |
+
+Example:
+
+```dotenv
+EXPO_PUBLIC_API_URL="http://10.0.2.2:3333"
+```
+
+When testing a physical Android device over USB, an alternative is to forward the API port and use `localhost`:
+
+```bash
+adb reverse tcp:3333 tcp:3333
+```
+
+Do not use `localhost` or `127.0.0.1` from a physical device or Android Emulator; those addresses refer to the device itself.
+
+## Local development
+
+### Prerequisites
+
+- **Node.js** (>= 20.10.0)
+- **npm**
+- **Android Studio** and an Android Emulator, or a physical device with Expo Go
+- **Xcode** for the iOS Simulator on macOS
+- A running [FastFeet API](https://github.com/Robson16/fast-feet-api)
+
+### Setup
+
+1. Clone the repository and install dependencies:
 
 ```bash
 git clone https://github.com/Robson16/fast-feet-mobile.git
@@ -62,15 +123,15 @@ cd fast-feet-mobile
 npm install
 ```
 
-## Executando o aplicativo
+2. Configure the API base URL as described above.
 
-Inicie o servidor de desenvolvimento:
+3. Start the Expo development server:
 
 ```bash
 npm start
 ```
 
-Opcoes para executar o app:
+The available platform shortcuts are:
 
 ```bash
 npm run android
@@ -78,56 +139,18 @@ npm run ios
 npm run web
 ```
 
-No terminal do Expo, use `a` para abrir o Android, `i` para abrir o iOS e `w` para abrir a versao web.
+In the Expo terminal, press `a` for Android, `i` for iOS, and `w` for web.
 
-## Desenvolvimento
+## API integration
 
-Os arquivos dentro de `src/app/` sao telas gerenciadas pelo roteamento do Expo Router. Para incluir uma nova rota, adicione um arquivo nesta pasta e referencie-o pelo layout ou por um componente de navegacao.
+The mobile application and API are separate repositories that run independently:
 
-Os componentes compartilhados ficam em `src/components/`, os estilos e tokens visuais em `src/constants/theme.ts`, e os hooks reutilizaveis em `src/hooks/`.
+- [FastFeet API](https://github.com/Robson16/fast-feet-api): REST backend, authentication, persistence, roles, packet rules, and object storage.
+- [FastFeet Mobile](https://github.com/Robson16/fast-feet-mobile): Expo application that consumes the API.
 
-O projeto suporta tema claro e escuro conforme a configuracao do sistema. Os componentes usam estilos responsivos para Android, iOS e web.
+Start the API first and follow its [README](https://github.com/Robson16/fast-feet-api/blob/main/README.md) for Docker, database, RSA key, and seed setup. Swagger is available at `http://localhost:3333/api` when the local API is running.
 
-## Integracao com a API
-
-O app foi projetado para consumir a [FastFeet API](https://github.com/Robson16/fast-feet-api). A API fornece:
-
-- login e renovacao do perfil autenticado
-- operacoes de perfil do usuario
-- gerenciamento de entregadores, destinatarios e encomendas
-- retirada e devolucao de encomendas
-- confirmacao de entrega com comprovante
-- notificacoes para destinatarios
-
-A API pode ser executada separadamente com o Docker:
-
-```bash
-cd ../fast-feet-api
-npm install
-cp .env.example .env
-docker-compose up -d
-npm run prisma:migrate
-npm run prisma:seed
-npm run dev
-```
-
-A documentacao Swagger fica disponivel em `http://localhost:3333/api` enquanto o servidor da API estiver ativo.
-
-Para integrar o aplicativo:
-
-1. use `http://localhost:3333` no web
-2. use `http://10.0.2.2:3333` no Android Emulator
-3. use o endereco IP local da maquina no dispositivo fisico
-4. envie o token JWT no header `Authorization: Bearer <token>`
-5. armazene o token com uma solucao segura para dados sensiveis no dispositivo
-
-Evite usar `localhost` no celular fisico ou no Android Emulator, pois esse endereco se refere ao proprio dispositivo.
-
-## Requisitos da API
-
-Durante o uso das rotas autenticadas, a API espera um token JWT retornado por `POST /auth`. Os perfis disponiveis sao `ADMIN`, `DELIVERER` e `RECIPIENT`.
-
-Exemplo de autenticacao:
+Protected requests require a JWT bearer token obtained from `POST /auth`:
 
 ```http
 POST /auth
@@ -135,39 +158,48 @@ Content-Type: application/json
 
 {
   "cpf": "00000000000",
-  "password": "senha"
+  "password": "password"
 }
 ```
 
-A resposta contem o token de acesso usado nas requisições protegidas:
+The API returns an access token that the app stores locally and sends automatically:
 
 ```http
 Authorization: Bearer <access-token>
 ```
 
+The available API roles are `ADMIN`, `DELIVERER`, and `RECIPIENT`. The mobile deliverer flow uses `DELIVERER` accounts.
+
 ## Scripts
 
-| Comando | Descricao |
+| Command | Description |
 | --- | --- |
-| `npm start` | inicia o servidor de desenvolvimento |
-| `npm run android` | abre o app no Android |
-| `npm run ios` | abre o app no iOS |
-| `npm run web` | inicia a versao web |
-| `npm run lint` | executa o Expo ESLint |
-| `npm run reset-project` | cria uma copia limpa do projeto dentro da estrutura proposta pelo template |
+| `npm start` | Start the Expo development server. |
+| `npm run android` | Open the app on Android. |
+| `npm run ios` | Open the app on iOS. |
+| `npm run web` | Start the web version. |
+| `npm run format` | Format the source files with Prettier. |
+| `npm run lint` | Run ESLint on the source files. |
+| `npm run check-up` | Format and lint the source files. |
+| `npm run typecheck` | Run the TypeScript type checker. |
+| `npm run upgrade:check` | Check Expo-compatible dependency versions. |
+| `npm run upgrade:fix` | Apply Expo-compatible dependency upgrades. |
+| `npm run release` | Create a release according to the configured versioning tool. |
 
-## Qualidade
+## Tests and quality checks
 
-Execute o lint e a verificacao de tipos antes de enviar alteracoes:
+Run the available formatting, lint, and type checks before submitting changes:
 
 ```bash
-npm run lint
-npx tsc --noEmit
+npm run check-up
+npm run typecheck
 ```
 
-## Aplicativo em producao
+Automated test files and a configured test runner are not present yet. Planned test coverage and implementation tasks are documented in [BACKLOG.md](./BACKLOG.md).
 
-Para gerar builds com os servicos da Expo:
+## Production builds
+
+This repository uses Expo Application Services for cloud builds. Configure EAS before the first build:
 
 ```bash
 npx eas-cli@latest build:configure
@@ -175,19 +207,23 @@ npx eas-cli@latest build --platform android
 npx eas-cli@latest build --platform ios
 ```
 
-Consulte a configuracao em `app.json` antes de publicar icones, identificadores, nome ou esquema de URL.
+Review `app.json` before publishing. It currently defines the application name, icon, URL scheme, orientation, platform settings, and Expo plugins.
 
-## Layout
+## Application context
 
-Prototipo de interface no Figma:
+The mobile and API repositories implement the two main sides of FastFeet: the REST API manages data and business rules, while this application presents the user experience for authenticated roles.
+
+The interface layout follows the proposed design on Figma:
 [FastFeet Layout](https://www.figma.com/file/hn0qGhnSHDVst7oaY3PF72/FastFeet?type=design&node-id=0-1&mode=design)
 
-## Licenca
+## 📄 License
 
-Este projeto esta licenciado sob a MIT License. Consulte o arquivo [LICENSE](./LICENSE).
+This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
 
-## Contribuicoes
+## 🤝 Contributions
 
-Sugestoes e pull requests sao bem-vindos. Antes de contribuir, execute lint e typecheck localmente.
+Feel free to contribute. Share suggestions, report issues, or open pull requests.
 
-Desenvolvido com ❤️ por Robson Henrique Rodrigues.
+Before submitting a contribution, run the formatting, lint, and type-check commands locally.
+
+Developed with ❤️ by Robson Henrique Rodrigues.
