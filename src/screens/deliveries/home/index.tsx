@@ -350,7 +350,6 @@ export function DeliveriesHomeScreen() {
                 <PacketCard
                   key={packet.id}
                   packet={packet}
-                  displayIndex={index + 1}
                   onPressDetails={handleOpenDetails}
                 />
               ))
@@ -376,7 +375,6 @@ export function DeliveriesHomeScreen() {
                 <PacketCard
                   key={packet.id}
                   packet={packet}
-                  displayIndex={index + 1}
                   onPressDetails={handleOpenDetails}
                 />
               ))}

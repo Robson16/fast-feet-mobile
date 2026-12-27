@@ -37,8 +37,11 @@ function getStepIndex(status: PacketStatus): number {
  */
 export interface PacketCardProps {
   packet: DeliveryPacketItem;
-  displayIndex: number;
   onPressDetails: (packet: DeliveryPacketItem) => void;
+}
+
+function formatPacketCode(id: string): string {
+  return id.slice(-4).toUpperCase();
 }
 
 /**
@@ -47,13 +50,9 @@ export interface PacketCardProps {
  * Returned packets retain the withdrawn timeline position and show an explicit
  * "Devolvido" badge. The details action forwards the original packet item.
  */
-export function PacketCard({
-  packet,
-  displayIndex,
-  onPressDetails,
-}: PacketCardProps) {
+export function PacketCard({ packet, onPressDetails }: PacketCardProps) {
   const currentStep = getStepIndex(packet.status);
-  const formattedNumber = String(displayIndex).padStart(2, "0");
+  const packetCode = formatPacketCode(packet.id);
   const displayDate = formatShortDate(packet.updatedAt ?? packet.createdAt);
 
   return (
@@ -62,7 +61,7 @@ export function PacketCard({
         <View style={styles.headerRow}>
           <View style={styles.titleGroup}>
             <Package size={22} color={colors.brand.accent} strokeWidth={2} />
-            <Text style={styles.title}>Pacote {formattedNumber}</Text>
+            <Text style={styles.title}>Pacote #{packetCode}</Text>
 
             {packet.addressNeighborhood ? (
               <View style={styles.neighborhoodBadge}>
@@ -74,9 +73,7 @@ export function PacketCard({
           </View>
 
           <View style={styles.metaGroup}>
-            <Text style={styles.dateText}>
-              {formattedNumber ? displayDate : ""}
-            </Text>
+            <Text style={styles.dateText}>{displayDate}</Text>
             {packet.status === "RETURNED" ? (
               <Text style={styles.returnedBadge}>Devolvido</Text>
             ) : null}
