@@ -166,17 +166,16 @@ Criterio de aceite: entregador visualiza o endereco completo, abre a rota no map
 
 ### Story 3.4: Registrar comprovante fotografico e concluir entrega (P0)
 
-**Estado: Parcial.**
+**Estado: Concluida.**
 
-Arquivos atuais: `src/app/(app)/packets/[id]/confirm.tsx`, `src/screens/deliveries/confirm/index.tsx`, `src/components/deliveries/packet-success-overlay/index.tsx`, `src/services/packets.ts`.
-Arquivos previstos: `src/components/packets/delivery-photo-viewer.tsx`.
+Arquivos verificados: `app.json`, `package.json`, `src/app/(app)/packets/[id]/confirm.tsx`, `src/screens/deliveries/confirm/index.tsx`, `src/screens/deliveries/confirm/styles.ts`, `src/screens/deliveries/details/index.tsx`, `src/components/deliveries/delivery-photo-viewer/index.tsx`, `src/components/deliveries/delivery-photo-viewer/styles.ts`, `src/components/deliveries/packet-success-overlay/index.tsx`, `src/services/packets.ts`, `src/utils/delivery-photo.ts`.
 
 - [x] Capturar foto pela camera via `expo-camera` com tratamento de permissao e `onMountError` (`06c8c05`).
 - [x] Exibir pre-visualizacao da foto capturada com opcao de refazer antes de confirmar a entrega (`06c8c05`).
 - [x] Exibir botao de confirmar entrega na `PacketDetailsScreen` apenas para pacotes `WITHDRAWN` (`06c8c05`).
 - [x] Enviar `POST /packets/:id/delivered` em `multipart/form-data` com campo `file` e `Idempotency-Key`, invalidar cache de `packets`, exibir `PacketSuccessOverlay` e tratar `400`, `403`, `404`, `409`, `413`, `5xx` e timeout (`06c8c05`, `v0.1.2`).
-- [ ] Permitir selecionar imagem da galeria via `expo-image-picker` e validar formato (`JPEG`, `PNG` ou `WebP`) e tamanho maximo de `5 MB` no client antes do envio.
-- [ ] Quando o pacote estiver `DELIVERED`, permitir visualizar o comprovante consultando `GET /packets/:id/delivery-photo` pela URL temporaria pre-assinada (`url`).
+- [x] Permitir selecionar imagem da galeria via `expo-image-picker` e validar formato (`JPEG`, `PNG` ou `WebP`) e tamanho maximo de `5 MB` no client antes do envio (`src/utils/delivery-photo.ts`, `expo-file-system`).
+- [x] Quando o pacote estiver `DELIVERED`, permitir visualizar o comprovante consultando `GET /packets/:id/delivery-photo` pela URL temporaria pre-assinada (`url`), usando `DeliveryPhotoViewer` com retry em caso de falha ou expiracao.
 
 Criterio de aceite: pacotes `WITHDRAWN` atribuidos ao entregador so sao marcados como `DELIVERED` apos upload valido da foto, e o comprovante pode ser visualizado posteriormente pela URL temporaria.
 
