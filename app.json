@@ -40,6 +40,13 @@
           "cameraPermission": "Permite que o FastFeet acesse sua câmera para registrar a foto de entrega.",
           "recordAudioAndroid": false
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permita o acesso às fotos para selecionar o comprovante de entrega.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

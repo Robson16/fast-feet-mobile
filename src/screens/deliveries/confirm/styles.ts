@@ -44,10 +44,21 @@ export const styles = StyleSheet.create({
   media: {
     flex: 1,
   },
-  shutterButton: {
+  actionsRow: {
     position: "absolute",
     bottom: 20,
-    alignSelf: "center",
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 24,
+  },
+  actionSpacer: {
+    width: 48,
+    height: 48,
+  },
+  shutterButton: {
     width: 64,
     height: 64,
     borderRadius: 32,
@@ -55,13 +66,16 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  helperText: {
-    fontFamily: fonts.body.regular,
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.text.body,
-    textAlign: "center",
-    paddingHorizontal: 24,
+  galleryButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "rgba(27, 22, 51, 0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  galleryButtonDisabled: {
+    opacity: 0.5,
   },
   permissionContainer: {
     flex: 1,
@@ -83,6 +97,30 @@ export const styles = StyleSheet.create({
     color: colors.text.inverse,
     opacity: 0.85,
     textAlign: "center",
+  },
+  galleryPermissionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.4)",
+  },
+  galleryPermissionButtonText: {
+    fontFamily: fonts.body.semiBold,
+    fontSize: 14,
+    color: colors.text.inverse,
+  },
+  helperText: {
+    fontFamily: fonts.body.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.text.body,
+    textAlign: "center",
+    paddingHorizontal: 24,
   },
   footer: {
     paddingHorizontal: 24,

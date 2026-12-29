@@ -1,19 +1,22 @@
 /**
  * Packet API operations.
  *
- * Provides functions for listing, filtering, retrieving, and withdrawing
- * packets for deliverers. Detailed packet requests are combined or gracefully
- * degraded when a single packet cannot be loaded.
+ * Provides functions for listing, filtering, retrieving, withdrawing,
+ * confirming delivery, and fetching delivery proof photos for packets.
+ * Detailed packet requests are combined or gracefully degraded when a single
+ * packet cannot be loaded.
  */
 
 import { api } from "@/services/api";
 import {
+  DeliveryPhotoResponseDto,
   PacketDetailsDto,
   PacketDetailsResponseDto,
   PacketEnvelopeResponseDto,
   PacketListResponseDto,
   PacketResponseDto,
 } from "@/types/api";
+import { AllowedDeliveryMimeType } from "@/utils/delivery-photo";
 
 /**
  * Delivery packet item enriched with optional location and recipient labels.
@@ -35,6 +38,15 @@ export interface ListAwaitingPacketsParams {
   state?: string;
   city?: string;
   neighborhood?: string;
+}
+
+/**
+ * Validated image metadata required to upload a delivery proof photo.
+ */
+export interface DeliverPacketPhotoInput {
+  uri: string;
+  mimeType: AllowedDeliveryMimeType;
+  extension: "jpg" | "png" | "webp";
 }
 
 /**
@@ -133,31 +145,51 @@ export async function withdrawPacket(
 }
 
 /**
- * Uploads a delivery proof photo and marks a withdrawn packet as delivered.
+ * Uploads a validated delivery proof photo and marks a withdrawn packet as
+ * delivered.
+ *
+ * Accepts explicit MIME type and extension metadata so Android `content://`
+ * URIs without file extensions are uploaded accurately.
+ *
+ * @param packetId - Unique identifier of the packet to mark as delivered.
+ * @param photo - Validated photo URI, MIME type, and file extension.
+ * @returns The updated packet in the API response envelope.
+ * @throws {@link Error} When the upload fails, times out, or the packet
+ * cannot be marked as delivered.
  */
 export async function deliverPacket(
   packetId: string,
-  photoUri: string,
+  photo: DeliverPacketPhotoInput,
 ): Promise<PacketEnvelopeResponseDto> {
-  const extension = photoUri.split("?")[0].split(".").pop()?.toLowerCase();
-  const normalizedExtension =
-    extension === "png" || extension === "webp" ? extension : "jpg";
-  const mimeType =
-    normalizedExtension === "jpg"
-      ? "image/jpeg"
-      : `image/${normalizedExtension}`;
-
   const formData = new FormData();
   formData.append("file", {
-    uri: photoUri,
-    name: `delivery-${packetId}.${normalizedExtension}`,
-    type: mimeType,
+    uri: photo.uri,
+    name: `delivery-${packetId}.${photo.extension}`,
+    type: photo.mimeType,
   } as unknown as Blob);
 
   const response = await api.post<PacketEnvelopeResponseDto>(
     `/packets/${packetId}/delivered`,
     formData,
     { timeout: 30000 },
+  );
+
+  return response.data;
+}
+
+/**
+ * Retrieves the temporary presigned URL for a delivered packet's proof photo.
+ *
+ * @param packetId - Unique identifier of the delivered packet.
+ * @returns Presigned photo URL and its expiration time in seconds.
+ * @throws {@link Error} When the packet has no proof photo or the API request
+ * fails.
+ */
+export async function getPacketDeliveryPhoto(
+  packetId: string,
+): Promise<DeliveryPhotoResponseDto> {
+  const response = await api.get<DeliveryPhotoResponseDto>(
+    `/packets/${packetId}/delivery-photo`,
   );
 
   return response.data;

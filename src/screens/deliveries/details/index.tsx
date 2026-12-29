@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { DeliveryPhotoViewer } from "@/components/deliveries/delivery-photo-viewer";
 import { PacketSuccessOverlay } from "@/components/deliveries/packet-success-overlay";
 import { Button } from "@/components/ui/button";
 import { colors } from "@/constants/theme";
@@ -24,9 +25,9 @@ import { styles } from "./styles";
 /**
  * Packet details screen.
  *
- * Loads packet information, displays its address, current status, and
- * lifecycle dates, and lets the deliverer withdraw it while it is awaiting
- * withdrawal.
+ * Loads packet information, displays its address, current status, lifecycle
+ * dates, and delivery proof photo when delivered. Also lets the deliverer
+ * withdraw awaiting packets or confirm delivery for withdrawn packets.
  */
 
 /**
@@ -47,7 +48,8 @@ const STATUS_LABELS: Record<PacketStatus, string> = {
 };
 
 /**
- * Displays packet information and allows an awaiting packet to be withdrawn.
+ * Displays packet information and actions for awaiting, withdrawn, or
+ * delivered packets.
  */
 export function PacketDetailsScreen({ packetId }: PacketDetailsScreenProps) {
   const insets = useSafeAreaInsets();
@@ -108,8 +110,13 @@ export function PacketDetailsScreen({ packetId }: PacketDetailsScreenProps) {
       ? formatShortDate(packet.updatedAt)
       : "--/--/----";
 
+  const hasFooter =
+    packet.status === "AWAITING_WITHDRAWAL" || packet.status === "WITHDRAWN";
+
   return (
-    <View style={styles.screen}>
+    <View
+      style={[styles.screen, !hasFooter && { paddingBottom: insets.bottom }]}
+    >
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <Pressable
           style={styles.backButton}
@@ -192,26 +199,33 @@ export function PacketDetailsScreen({ packetId }: PacketDetailsScreenProps) {
               </View>
             </View>
           </View>
+
+          {packet.status === "DELIVERED" ? (
+            <DeliveryPhotoViewer packetId={packet.id} />
+          ) : null}
         </ScrollView>
       </View>
 
-      {packet.status === "AWAITING_WITHDRAWAL" ? (
+      {hasFooter ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
           <Button
-            title="Retirar pacote"
-            isLoading={withdrawMutation.isPending}
-            onPress={() => withdrawMutation.mutate()}
-          />
-        </View>
-      ) : packet.status === "WITHDRAWN" ? (
-        <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
-          <Button
-            title="Confirmar entrega"
+            title={
+              packet.status === "AWAITING_WITHDRAWAL"
+                ? "Retirar pacote"
+                : "Confirmar entrega"
+            }
+            isLoading={
+              packet.status === "AWAITING_WITHDRAWAL"
+                ? withdrawMutation.isPending
+                : false
+            }
             onPress={() =>
-              router.push({
-                pathname: "/packets/[id]/confirm",
-                params: { id: packet.id },
-              })
+              packet.status === "AWAITING_WITHDRAWAL"
+                ? withdrawMutation.mutate()
+                : router.push({
+                    pathname: "/packets/[id]/confirm",
+                    params: { id: packet.id },
+                  })
             }
           />
         </View>
